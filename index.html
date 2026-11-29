@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b51f2b">
+<meta name="description" content="RIFF RUSH — an arcade-style guitar practice tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>RIFF RUSH — Guitar Practice Arcade</title>
+<style>
+:root{color-scheme:dark;--red:#e3323e;--red2:#a91825;--bg:#101014;--panel:#1b1b22;--panel2:#25232b;--line:#40383e;--muted:#aaa2a8;--gold:#ffd36a;--green:#78d6a2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#562027 0,#211318 30%,#101014 67%);color:#f7f4f2;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+main{max-width:900px;margin:auto;padding:20px 15px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brandline{font-size:11px;letter-spacing:3px;color:#ff9ba2;font-weight:800}
+h1{font-size:clamp(34px,8vw,58px);letter-spacing:2px;line-height:1;margin:8px 0}
+h1 span{color:var(--red)}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:linear-gradient(145deg,#211f27,#18171d);border:1px solid #40363d;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 12px 30px #0005}
+.panel h2{font-size:18px;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#2a252d;border:1px solid #3d343c;border-radius:13px;padding:11px}
+.stat b{display:block;font-size:25px;color:#fff;line-height:1.1}
+.stat small{font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:800}
+.rankline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;color:#e8c7cb;font-size:13px}
+.xpbar{height:7px;background:#39343b;border-radius:20px;overflow:hidden;margin-top:7px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#a91825,#ff6871);width:0}
+input,select,textarea{width:100%;min-width:0;border-radius:10px;border:1px solid #554a51;padding:11px 12px;background:#111116;color:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#f05b65;box-shadow:0 0 0 2px #e3323e26}
+textarea{resize:vertical;min-height:78px}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--red);color:white;font-weight:800;cursor:pointer;transition:transform .08s,filter .15s}
+button:active{transform:translateY(1px) scale(.985)}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.38;cursor:not-allowed;filter:none}
+button.secondary{background:#39343e;border:1px solid #514750}
+button.ghost{background:#26232b;border:1px solid #4b4048}
+button.danger{background:#56252c;border:1px solid #7a343d}
+button.small{padding:8px 10px;font-size:12px}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#addForm{display:grid;grid-template-columns:1.4fr 1fr .8fr auto;gap:9px}
+#addForm button{white-space:nowrap}
+.hint{color:var(--muted);font-size:12px;margin:10px 0 0}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filters button{font-size:12px;padding:8px 10px}
+.filters button.active{background:#f04b57;box-shadow:0 0 0 2px #f04b5740}
+.song{border-top:1px solid #3a343c;padding:16px 0}
+.song:first-child{border-top:0}
+.songhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.song-title{font-size:17px;font-weight:850;margin:0}
+.song-meta{color:var(--muted);font-size:12px;margin-top:2px}
+.tag{font-size:10px;letter-spacing:1px;font-weight:900;color:#ff9ba2;border:1px solid #71343b;background:#351d23;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.tag.mastered{color:var(--gold);border-color:#725d2e;background:#322b1d}
+.tag.learning{color:#8ed8b0;border-color:#326d50;background:#1b3028}
+.progress{height:8px;background:#39343b;border-radius:20px;overflow:hidden;margin:11px 0 6px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#a91825,#ff626d);border-radius:20px}
+.progress-label{font-size:12px;color:#c7bec4}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.song-details{margin-top:13px;padding:14px;background:#15141a;border:1px solid #3b343c;border-radius:14px}
+.song-details h4{margin:0 0 12px;font-size:14px;color:#ffb1b6;letter-spacing:.5px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-size:11px;color:#c7bac1;font-weight:800;letter-spacing:.5px;margin:0 0 5px}
+.field.full{grid-column:1/-1}
+.detail-foot{font-size:11px;color:var(--green);margin:9px 0 0}
+.empty{text-align:center;color:var(--muted);padding:24px 10px}
+.achievements{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.achievement{background:#25222a;border:1px solid #3e3740;border-radius:12px;padding:10px;min-height:74px}
+.achievement.locked{opacity:.42;filter:grayscale(1)}
+.achievement b{display:block;font-size:12px}
+.achievement small{color:var(--muted);font-size:11px}
+.sound-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound-controls input[type=range]{width:100px;padding:0;accent-color:var(--red)}
+.sound-controls label{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f5e9ea;color:#21151a;border-radius:12px;padding:11px 16px;font-weight:850;box-shadow:0 10px 35px #0009;transition:.2s;z-index:10;max-width:calc(100vw - 30px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.backup-row{display:flex;gap:8px;flex-wrap:wrap}
+.backup-row input{display:none}
+.mini-note{font-size:11px;color:var(--muted);margin:9px 0 0}
+@media(max-width:700px){#addForm{grid-template-columns:1fr 1fr}#addForm button{grid-column:1/-1}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){main{padding:15px 12px 52px}.panel{padding:13px}.detail-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.achievements{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.top-actions{max-width:150px}.sound-controls input[type=range]{width:76px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <div class="brandline">YOUR GUITAR ARCADE</div>
+      <h1>RIFF <span>RUSH</span></h1>
+      <p class="sub">Practise. Level up. Own the setlist.</p>
+    </div>
+    <div class="top-actions">
+      <button class="ghost small" id="undoBtn" disabled title="Undo the last change">↶ Undo</button>
+      <button class="ghost small" id="muteBtn" aria-pressed="false">♫ Sound on</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat"><b id="xp">0</b><small>TOTAL XP</small></div>
+      <div class="stat"><b id="level">1</b><small>LEVEL</small></div>
+      <div class="stat"><b id="mastered">0</b><small>MASTERED</small></div>
+      <div class="stat"><b id="sessions">0</b><small>SESSIONS</small></div>
+    </div>
+    <div class="rankline"><span id="rank">Rookie Riffer</span><span id="nextLevel">250 XP to next level</span></div>
+    <div class="xpbar"><i id="xpProgress"></i></div>
+    <div class="sound-controls" style="margin-top:13px">
+      <label for="volume">SFX VOLUME</label><input id="volume" type="range" min="0" max="100" value="55">
+      <button class="ghost small" id="musicBtn" aria-pressed="false">♪ Arcade loop: off</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>＋ Add a song</h2>
+    <form id="addForm">
+      <input id="name" placeholder="Song name" maxlength="100" required>
+      <input id="artist" placeholder="Artist (optional)" maxlength="100">
+      <select id="difficulty" aria-label="Difficulty">
+        <option>Easy</option><option selected>Medium</option><option>Hard</option><option>Expert</option>
+      </select>
+      <button type="submit">ADD TO SETLIST</button>
+    </form>
+    <p class="hint">Mastery targets: Easy 10 · Medium 15 · Hard 20 · Expert 30 sessions.</p>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">🎮 My setlist</h2>
+      <div class="filters" id="filters">
+        <button class="active" data-filter="all">All</button>
+        <button class="ghost" data-filter="want">Want to start</button>
+        <button class="ghost" data-filter="learning">Learning</button>
+        <button class="ghost" data-filter="mastered">Mastered</button>
+      </div>
+    </div>
+    <div id="songs"><div class="empty">No songs yet. Add your first track above.</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar"><h2 style="margin:0">🏆 Achievements</h2><span class="hint" id="achievementCount">0 unlocked</span></div>
+    <div class="achievements" id="achievements" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Backup your progress</h2>
+    <div class="backup-row">
+      <button class="secondary" id="exportBtn">Export backup</button>
+      <button class="secondary" id="importBtn">Import backup</button>
+      <input id="importFile" type="file" accept="application/json">
+    </div>
+    <p class="mini-note">Progress autosaves on this device. Export a backup before changing browsers or devices.</p>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const KEY='riffRush_v2';
+const HISTORY_KEY='riffRush_undo_v1';
+const ACH_KEY='riffRush_achievements_v1';
+const SETTINGS_KEY='riffRush_settings_v1';
+const targets={Easy:10,Medium:15,Hard:20,Expert:30};
+const $=id=>document.getElementById(id);
+const uid=()=>('rr-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+function normalizeSong(s){
+  const sessions=Math.max(0,Number(s.sessions)||0);
+  const mastered=!!s.mastered;
+  return {
+    id:s.id||uid(),name:String(s.name||'Untitled song'),artist:String(s.artist||''),
+    difficulty:targets[s.difficulty]?s.difficulty:'Medium',sessions,mastered,
+    details:{notes:'',chords:'',tuning:'',structure:'',difficult:'',goals:'',links:'',...(s.details||{})}
+  };
+}
+function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch(e){return fallback}}
+let songs=(readJSON(KEY,[])||[]).map(normalizeSong);
+let history=readJSON(HISTORY_KEY,[]);
+if(!Array.isArray(history))history=[];
+history=history.slice(-30);
+let achievements=readJSON(ACH_KEY,[]);
+if(!Array.isArray(achievements))achievements=[];
+let settings={muted:false,volume:55,music:false,...readJSON(SETTINGS_KEY,{})};
+let activeFilter='all';
+let openDetails=new Set();
+let editSnapshotActive=false,editTimer=null,toastTimer=null;
+let audioCtx=null,musicTimer=null,musicStep=0;
+const achievementDefs=[
+  ['first_song','🎸','First track','Add your first song'],
+  ['first_session','⚡','First session','Complete a practice session'],
+  ['ten_sessions','🔥','Ten in the bank','Complete 10 sessions'],
+  ['first_mastered','🏅','Stage-ready','Master your first song'],
+  ['five_mastered','👑','Setlist boss','Master 5 songs'],
+  ['hundred_sessions','💯','Century club','Complete 100 sessions'],
+  ['five_songs','📀','Growing collection','Add 5 songs']
+];
+function persist(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(songs));
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-30)));
+    localStorage.setItem(ACH_KEY,JSON.stringify(achievements));
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+  }catch(e){showToast('Storage is full — export a backup.')}
+}
+function pushHistory(){
+  history.push(JSON.stringify({songs,achievements}));
+  if(history.length>30)history=history.slice(-30);
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+}
+function saveAndRender(){persist();render();}
+function totalSessions(){return songs.reduce((n,s)=>n+s.sessions,0)}
+function xpTotal(){return songs.reduce((n,s)=>n+s.sessions*25+(s.mastered?75:0),0)}
+function songStatus(s){return s.mastered?'mastered':s.sessions>0?'learning':'want'}
+function showToast(message){
+  $('toast').textContent=message;$('toast').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);
+}
+function getAudio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return null;
+  if(!audioCtx)audioCtx=new Ctx();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,start,duration,type='square',gain=.12){
+  const ctx=getAudio();if(!ctx||settings.muted||settings.volume<=0)return;
+  const osc=ctx.createOscillator(),amp=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,start);
+  amp.gain.setValueAtTime(0,start);
+  amp.gain.linearRampToValueAtTime(gain*(settings.volume/100),start+.012);
+  amp.gain.exponentialRampToValueAtTime(.001,start+duration);
+  osc.connect(amp);amp.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.02);
+}
+function sfx(kind){
+  if(settings.muted||settings.volume<=0)return;
+  const ctx=getAudio();if(!ctx)return;const t=ctx.currentTime+.015;
+  const patterns={
+    add:[[660,0,.09,'triangle'],[990,.08,.12,'triangle']],
+    session:[[523,0,.09,'square'],[784,.08,.12,'square']],
+    xp:[[880,0,.07,'sine'],[1175,.07,.12,'sine']],
+    level:[[523,0,.13,'square'],[659,.13,.13,'square'],[784,.26,.13,'square'],[1047,.39,.24,'triangle']],
+    achievement:[[659,0,.12,'triangle'],[831,.12,.12,'triangle'],[988,.24,.12,'triangle'],[1319,.36,.28,'triangle']],
+    undo:[[880,0,.08,'sawtooth'],[660,.08,.09,'sawtooth'],[440,.17,.13,'triangle']],
+    master:[[82,0,.28,'sawtooth'],[123,.015,.28,'sawtooth'],[165,.03,.28,'sawtooth'],[247,.08,.4,'triangle']]
+  };
+  (patterns[kind]||patterns.session).forEach(([f,delay,dur,type])=>tone(f,t+delay,dur,type,.12));
+}
+function checkAchievements(){
+  const count=totalSessions(),mastered=songs.filter(s=>s.mastered).length;
+  const checks={
+    first_song:songs.length>=1,first_session:count>=1,ten_sessions:count>=10,
+    first_mastered:mastered>=1,five_mastered:mastered>=5,
+    hundred_sessions:count>=100,five_songs:songs.length>=5
+  };
+  let unlocked=[];
+  achievementDefs.forEach(([id])=>{if(checks[id]&&!achievements.includes(id)){achievements.push(id);unlocked.push(id)}});
+  if(unlocked.length){persist();const names=unlocked.map(id=>achievementDefs.find(a=>a[0]===id)[2]);showToast('🏆 Achievement unlocked: '+names.join(', '));sfx('achievement');}
+  renderAchievements();
+}
+function renderAchievements(){
+  $('achievementCount').textContent=achievements.length+' / '+achievementDefs.length+' unlocked';
+  $('achievements').innerHTML='';
+  achievementDefs.forEach(([id,icon,name,desc])=>{
+    const item=document.createElement('div');item.className='achievement'+(achievements.includes(id)?'':' locked');
+    const a=document.createElement('b');a.textContent=icon+' '+name;
+    const d=document.createElement('small');d.textContent=desc;
+    item.append(a,d);$('achievements').appendChild(item);
+  });
+}
+function render(){
+  const xp=xpTotal(),level=Math.floor(xp/250)+1,into=xp%250;
+  $('xp').textContent=xp;$('level').textContent=level;
+  $('mastered').textContent=songs.filter(s=>s.mastered).length;
+  $('sessions').textContent=totalSessions();
+  $('rank').textContent=['Rookie Riffer','Garage Regular','Stage Starter','Setlist Slayer','Riff Legend','Arena Headliner'][Math.min(5,Math.floor(xp/500))];
+  $('nextLevel').textContent=(250-into)+' XP to next level';
+  $('xpProgress').style.width=(into/250*100)+'%';
+  $('undoBtn').disabled=history.length===0;
+  $('muteBtn').textContent=settings.muted?'♫ Sound off':'♫ Sound on';
+  $('muteBtn').setAttribute('aria-pressed',String(settings.muted));
+  $('volume').value=settings.volume;
+  $('musicBtn').textContent=settings.music?'♪ Arcade loop: on':'♪ Arcade loop: off';
+  $('musicBtn').setAttribute('aria-pressed',String(settings.music));
+  $('songs').innerHTML='';
+  const filtered=songs.filter(s=>activeFilter==='all'||songStatus(s)===activeFilter);
+  if(!filtered.length){
+    const empty=document.createElement('div');empty.className='empty';
+    empty.textContent=songs.length?'Nothing in this category yet.':'No songs yet. Add your first track above.';
+    $('songs').appendChild(empty);
+  }
+  filtered.forEach(s=>{
+    const goal=targets[s.difficulty]||15,done=s.mastered?goal:s.sessions,pct=Math.min(100,done/goal*100);
+    const card=document.createElement('article');card.className='song';
+    const head=document.createElement('div');head.className='songhead';
+    const left=document.createElement('div');
+    const title=document.createElement('h3');title.className='song-title';title.textContent=s.name;
+    const meta=document.createElement('div');meta.className='song-meta';meta.textContent=s.artist||'Artist not added';
+    left.append(title,meta);
+    const tag=document.createElement('span');tag.className='tag '+(s.mastered?'mastered':s.sessions?'learning':'');tag.textContent=s.mastered?'★ MASTERED':s.sessions?'● LEARNING':'○ WANT TO START';
+    head.append(left,tag);card.appendChild(head);
+    const bar=document.createElement('div');bar.className='progress';const fill=document.createElement('i');fill.style.width=pct+'%';bar.appendChild(fill);card.appendChild(bar);
+    const label=document.createElement('div');label.className='progress-label';label.textContent=done+'/'+goal+' practice sessions · '+Math.round(pct)+'%';card.appendChild(label);
+    const actions=document.createElement('div');actions.className='actions';
+    const practice=document.createElement('button');practice.className='small';practice.textContent='＋ Practice session';practice.disabled=s.mastered;
+    practice.onclick=()=>{
+      const oldLevel=Math.floor(xpTotal()/250)+1;pushHistory();s.sessions++;saveAndRender();sfx('session');sfx('xp');
+      if(Math.floor(xpTotal()/250)+1>oldLevel){sfx('level');showToast('⬆ Level up! You reached level '+(oldLevel+1));}
+      checkAchievements();
+    };
+    const details=document.createElement('button');details.className='secondary small';details.textContent=openDetails.has(s.id)?'Hide song details':'✎ Song details';
+    details.onclick=()=>{if(openDetails.has(s.id))openDetails.delete(s.id);else openDetails.add(s.id);render();};
+    const master=document.createElement('button');master.className='secondary small';master.textContent='★ Mark mastered';master.disabled=s.mastered||s.sessions<goal;
+    master.onclick=()=>{pushHistory();s.mastered=true;saveAndRender();sfx('master');checkAchievements();showToast('Song mastered. Nice work!');};
+    const del=document.createElement('button');del.className='danger small';del.textContent='Remove';
+    del.onclick=()=>{if(!confirm('Remove "'+s.name.replace(/"/g,'')+'" from your setlist?'))return;pushHistory();songs=songs.filter(x=>x.id!==s.id);openDetails.delete(s.id);saveAndRender();};
+    actions.append(practice,details,master,del);card.appendChild(actions);
+    if(openDetails.has(s.id))card.appendChild(buildDetails(s));
+    $('songs').appendChild(card);
+  });
+  document.querySelectorAll('#filters button').forEach(b=>{const active=b.dataset.filter===activeFilter;b.classList.toggle('active',active);b.classList.toggle('ghost',!active);});
+  renderAchievements();
+}
+function buildDetails(song){
+  const section=document.createElement('section');section.className='song-details';
+  const heading=document.createElement('h4');heading.textContent='📓 SONG JOURNAL';section.appendChild(heading);
+  const grid=document.createElement('div');grid.className='detail-grid';
+  const fields=[
+    ['notes','General notes','Anything you want to remember...','textarea'],
+    ['chords','Chord progression','e.g. Em – G – D – C','textarea'],
+    ['tuning','Tuning & capo','e.g. Standard tuning · Capo 2','input'],
+    ['structure','Song structure','Intro / verse / chorus / bridge...','textarea'],
+    ['difficult','Tricky sections','Which parts need extra practice?','textarea'],
+    ['goals','Next practice goals','What will you work on next time?','textarea'],
+    ['links','Tabs & reference links','Paste tutorial, tab or reference links','textarea']
+  ];
+  fields.forEach(([key,label,placeholder,type])=>{
+    const wrap=document.createElement('div');wrap.className='field'+(['notes','chords','structure','difficult','goals','links'].includes(key)?' full':'');
+    const lab=document.createElement('label');lab.textContent=label;
+    let input=document.createElement(type==='textarea'?'textarea':'input');
+    if(type==='input')input.type='text';
+    input.placeholder=placeholder;input.value=song.details[key]||'';input.dataset.song=song.id;input.dataset.field=key;
+    input.addEventListener('input',()=>{
+      if(!editSnapshotActive){pushHistory();editSnapshotActive=true;}
+      song.details[key]=input.value;
+      persist();
+      clearTimeout(editTimer);editTimer=setTimeout(()=>{editSnapshotActive=false;},1000);
+    });
+    input.addEventListener('blur',()=>{clearTimeout(editTimer);editTimer=setTimeout(()=>{editSnapshotActive=false;},250);});
+    wrap.append(lab,input);grid.appendChild(wrap);
+  });
+  section.appendChild(grid);
+  const note=document.createElement('p');note.className='detail-foot';note.textContent='Autosaved ✓  Your notes, chords and goals stay attached to this song.';section.appendChild(note);
+  return section;
+}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('name').value.trim();if(!name)return;
+  pushHistory();songs.push(normalizeSong({id:uid(),name,artist:$('artist').value.trim(),difficulty:$('difficulty').value,sessions:0,mastered:false,details:{}}));
+  e.target.reset();$('difficulty').value='Medium';activeFilter='all';saveAndRender();sfx('add');checkAchievements();showToast('Track added to your setlist!');
+});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;activeFilter=b.dataset.filter;render();});
+$('undoBtn').onclick=()=>{
+  if(!history.length)return;
+  const previous=history.pop();
+  try{
+    const restored=JSON.parse(previous);
+    if(Array.isArray(restored)){songs=restored.map(normalizeSong);}
+    else{
+      songs=(restored.songs||[]).map(normalizeSong);
+      if(Array.isArray(restored.achievements))achievements=restored.achievements;
+    }
+  }catch(e){showToast('Could not restore that change.');return;}
+  openDetails.clear();persist();render();sfx('undo');showToast('Last change undone.');
+};
+$('muteBtn').onclick=()=>{settings.muted=!settings.muted;persist();render();if(!settings.muted)sfx('xp');};
+$('volume').oninput=e=>{settings.volume=Number(e.target.value);persist();};
+$('musicBtn').onclick=()=>{
+  settings.music=!settings.music;persist();render();
+  if(settings.music)startMusic();else stopMusic();
+  if(settings.music)sfx('level');
+};
+function startMusic(){
+  stopMusic();musicStep=0;
+  const notes=[196,247,294,370,294,247,220,294];
+  musicTimer=setInterval(()=>{if(!settings.music||settings.muted||settings.volume===0)return;const ctx=getAudio();if(!ctx)return;tone(notes[musicStep%notes.length],ctx.currentTime,.16,'triangle',.035);musicStep++;},260);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+$('exportBtn').onclick=()=>{
+  const backup={format:'riff-rush-backup',version:2,exportedAt:new Date().toISOString(),songs,achievements};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='riff-rush-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.songs;
+    if(!Array.isArray(incoming))throw new Error('Invalid backup');
+    pushHistory();songs=incoming.map(normalizeSong);
+    if(data.achievements&&Array.isArray(data.achievements))achievements=[...new Set([...achievements,...data.achievements])];
+    activeFilter='all';saveAndRender();checkAchievements();showToast('Backup imported.');
+  }catch(err){alert('That backup file could not be read.');}
+  e.target.value='';
+};
+const oldXp=xpTotal();
+render();
+checkAchievements();
+if(settings.music)startMusic();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
